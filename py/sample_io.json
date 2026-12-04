@@ -1,0 +1,60 @@
+{
+  "sample_pricing_request": {
+    "check_in": "2026-12-18",
+    "check_out": "2026-12-22",
+    "units": 1,
+    "guests_count": 3,
+    "base_rate_cents": 22000,
+    "included_guests": 2,
+    "extra_guest_fee_cents": 3500,
+    "weekend_multiplier_bps": 11500,
+    "plan_discount_bps": 500,
+    "tax_bps": 1200,
+    "promo_code": "TRIP10",
+    "seasonal_rules": [
+      {
+        "label": "Winter Holiday Peak",
+        "start_date": "2026-12-15",
+        "end_date": "2027-01-05",
+        "multiplier_bps": 12000
+      }
+    ],
+    "currency": "USD"
+  },
+  "sample_search_rank_request": {
+    "destination_lat": 35.0116,
+    "destination_lng": 135.7681,
+    "desired_amenities": ["wifi", "onsen", "breakfast"],
+    "sort_by": "recommended",
+    "candidates": [
+      {
+        "property_id": "prop_kyoto_1",
+        "name": "Kamo River Ryokan",
+        "destination": "Kyoto",
+        "latitude": 35.0085,
+        "longitude": 135.7712,
+        "star_rating": 5,
+        "review_score": 4.88,
+        "review_count": 190,
+        "min_nightly_cents": 24000,
+        "available_units": 4,
+        "total_units": 8,
+        "amenities": ["wifi", "onsen", "breakfast", "garden"]
+      },
+      {
+        "property_id": "prop_kyoto_2",
+        "name": "Higashiyama Courtyard",
+        "destination": "Kyoto",
+        "latitude": 34.9971,
+        "longitude": 135.7809,
+        "star_rating": 4,
+        "review_score": 4.55,
+        "review_count": 82,
+        "min_nightly_cents": 16500,
+        "available_units": 6,
+        "total_units": 10,
+        "amenities": ["wifi", "breakfast"]
+      }
+    ]
+  }
+}
