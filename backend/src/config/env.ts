@@ -1,0 +1,16 @@
+export const env = {
+  nodeEnv: process.env.NODE_ENV ?? 'development',
+  port: Number(process.env.PORT ?? 4000),
+  databaseUrl: process.env.DATABASE_URL?.trim() || '',
+  redisUrl: process.env.REDIS_URL?.trim() || '',
+  jwtAccessSecret: process.env.JWT_ACCESS_SECRET || 'dev-tripsphere-access-secret-change-in-production-32chars',
+  jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'dev-tripsphere-refresh-secret-change-in-production-32chars',
+  accessTokenTtlMin: Number(process.env.ACCESS_TOKEN_TTL_MIN ?? 15),
+  refreshTokenTtlDays: Number(process.env.REFRESH_TOKEN_TTL_DAYS ?? 7),
+  paymentWebhookSecret: process.env.PAYMENT_WEBHOOK_SECRET || 'dev-tripsphere-webhook-secret-change-me',
+  pyServiceUrl: process.env.PY_SERVICE_URL?.trim() || '',
+  geocoderBaseUrl: process.env.GEOCODER_BASE_URL?.trim() || 'https://nominatim.openstreetmap.org',
+  holdTtlMin: Math.max(1, Number(process.env.INVENTORY_HOLD_TTL_MIN ?? 15)),
+  cronSecret: process.env.CRON_SECRET?.trim() || '',
+  isVercel: Boolean(process.env.VERCEL),
+};
