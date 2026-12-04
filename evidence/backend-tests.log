@@ -1,0 +1,120 @@
+
+> tripsphere-backend@1.0.0 test
+> npm run build && node --test dist/tests/*.test.js
+
+
+> tripsphere-backend@1.0.0 build
+> tsc -p tsconfig.json
+
+TAP version 13
+# {"level":30,"time":1796404571111,"pid":13344,"hostname":"Abhishek","migration":"001_schema.sql","msg":"Applied database migration"}
+# {"level":30,"time":1796404571120,"pid":13344,"hostname":"Abhishek","migration":"002_rls_security.sql","msg":"Applied database migration"}
+# {"level":30,"time":1796404571127,"pid":13344,"hostname":"Abhishek","migration":"003_fk_indexes.sql","msg":"Applied database migration"}
+# {"level":30,"time":1796404572068,"pid":13344,"hostname":"Abhishek","msg":"Seeded TripSphere demo data"}
+# {"level":30,"time":1796404572091,"pid":13344,"hostname":"Abhishek","requestId":"fa8cfe6d-045b-424d-8f2a-a14afaff1446","method":"GET","path":"/api/v1/health","statusCode":200,"durationMs":3}
+# {"level":30,"time":1796404572103,"pid":13344,"hostname":"Abhishek","requestId":"5360bb2b-e4e4-479f-943b-0aaf3efe5b96","method":"GET","path":"/api/v1/ready","statusCode":200,"durationMs":1}
+# {"level":30,"time":1796404572111,"pid":13344,"hostname":"Abhishek","requestId":"caf39201-91ff-4f09-aa1f-5d9e411053d1","method":"GET","path":"/api/v1/metrics","statusCode":200,"durationMs":2}
+# Subtest: TripSphere API Integration, Security & Consistency Tests
+    # Subtest: exposes health, readiness, metrics, and OpenAPI docs
+    ok 1 - exposes health, readiness, metrics, and OpenAPI docs
+      ---
+      duration_ms: 44.4896
+      type: 'test'
+      ...
+# {"level":30,"time":1796404572188,"pid":13344,"hostname":"Abhishek","requestId":"f00027e7-41c3-4ab4-b6da-f65ab864be10","method":"POST","path":"/api/v1/auth/login","statusCode":200,"durationMs":57}
+# {"level":30,"time":1796404572204,"pid":13344,"hostname":"Abhishek","requestId":"00442550-7495-4f1f-98f1-f5b1c02877e3","method":"POST","path":"/api/v1/auth/refresh","statusCode":200,"durationMs":8}
+# {"level":30,"time":1796404572216,"pid":13344,"hostname":"Abhishek","requestId":"557149f7-8f7c-4129-8ec9-a6666611c8c8","method":"POST","path":"/api/v1/auth/refresh","statusCode":401,"durationMs":5}
+    # Subtest: rotates refresh tokens and revokes chain on token reuse
+    ok 2 - rotates refresh tokens and revokes chain on token reuse
+      ---
+      duration_ms: 107.4796
+      type: 'test'
+      ...
+# {"level":30,"time":1796404572238,"pid":13344,"hostname":"Abhishek","requestId":"aa76c5b3-976b-4f55-9c0c-b3a3df1ec960","method":"GET","path":"/api/v1/properties?destination=Kyoto&checkIn=2027-01-03&checkOut=2027-01-06","statusCode":200,"durationMs":10}
+# {"level":30,"time":1796404572248,"pid":13344,"hostname":"Abhishek","requestId":"937a9aa8-0914-43a4-8dfe-8fe90c979d3b","method":"GET","path":"/api/v1/properties?checkIn=2027-01-06&checkOut=2027-01-03","statusCode":400,"durationMs":2}
+    # Subtest: searches properties and rejects invalid date ranges
+    ok 3 - searches properties and rejects invalid date ranges
+      ---
+      duration_ms: 30.4684
+      type: 'test'
+      ...
+# {"level":30,"time":1796404572314,"pid":13344,"hostname":"Abhishek","requestId":"e3301d09-6e2f-49b3-ba97-3dd450b370c8","method":"POST","path":"/api/v1/auth/login","statusCode":200,"durationMs":56}
+# {"level":30,"time":1796404572391,"pid":13344,"hostname":"Abhishek","requestId":"2159333d-49f0-41a2-9611-cebf643155f4","method":"POST","path":"/api/v1/auth/login","statusCode":200,"durationMs":67}
+# {"level":30,"time":1796404572468,"pid":13344,"hostname":"Abhishek","requestId":"4c6f15ef-1112-40aa-a570-4d01f050d912","method":"POST","path":"/api/v1/auth/login","statusCode":200,"durationMs":67}
+# {"level":30,"time":1796404572542,"pid":13344,"hostname":"Abhishek","requestId":"b37c9f0d-ced9-4d9b-a90b-73e63410c8f7","method":"POST","path":"/api/v1/auth/login","statusCode":200,"durationMs":67}
+# {"level":30,"time":1796404572554,"pid":13344,"hostname":"Abhishek","requestId":"5e72dfba-7064-4e53-9e4d-2c961a91eef9","method":"POST","path":"/api/v1/holds","statusCode":401,"durationMs":2}
+# {"level":30,"time":1796404572572,"pid":13344,"hostname":"Abhishek","requestId":"6b68841e-3a65-4cee-95c2-7ddf5047c7e4","method":"GET","path":"/api/v1/reservations/res_seed_confirmed","statusCode":403,"durationMs":11}
+# {"level":30,"time":1796404572584,"pid":13344,"hostname":"Abhishek","requestId":"f63dc039-f451-4511-862d-7c6bf87bc404","method":"GET","path":"/api/v1/reservations/lookup?code=TRP-KY0842&email=wrong@example.com","statusCode":403,"durationMs":5}
+# {"level":30,"time":1796404572595,"pid":13344,"hostname":"Abhishek","requestId":"885de96f-c88c-4788-bffe-1cb067556ae7","method":"GET","path":"/api/v1/reservations/lookup?code=TRP-KY0842&email=traveler@tripsphere.local","statusCode":200,"durationMs":4}
+# {"level":30,"time":1796404572610,"pid":13344,"hostname":"Abhishek","requestId":"a49685ae-2a4b-481b-901d-2d951b33e67f","method":"PATCH","path":"/api/v1/host/inventory","statusCode":403,"durationMs":6}
+# {"level":30,"time":1796404572621,"pid":13344,"hostname":"Abhishek","requestId":"bbe8c71d-6847-452a-96b5-c531d758bc69","method":"PATCH","path":"/api/v1/host/inventory","statusCode":403,"durationMs":2}
+# {"level":30,"time":1796404572630,"pid":13344,"hostname":"Abhishek","requestId":"b7b85a36-c5a6-43e8-b5f9-abc8cf862c1d","method":"GET","path":"/api/v1/support/cases","statusCode":403,"durationMs":2}
+    # Subtest: enforces RBAC, booking ownership, and property-manager scope boundaries
+    ok 4 - enforces RBAC, booking ownership, and property-manager scope boundaries
+      ---
+      duration_ms: 381.701
+      type: 'test'
+      ...
+# {"level":30,"time":1796404572700,"pid":13344,"hostname":"Abhishek","requestId":"a617e050-1272-4daa-ba48-12fc941800bd","method":"POST","path":"/api/v1/auth/login","statusCode":200,"durationMs":62}
+# {"level":30,"time":1796404572774,"pid":13344,"hostname":"Abhishek","requestId":"247a1eb6-b876-4790-91ae-da8d4c95a221","method":"POST","path":"/api/v1/auth/login","statusCode":200,"durationMs":66}
+# {"level":30,"time":1796404572806,"pid":13344,"hostname":"Abhishek","requestId":"f74ad7b7-1d7b-4894-9382-2dd269a8034d","method":"POST","path":"/api/v1/holds","statusCode":201,"durationMs":16}
+# {"level":30,"time":1796404572821,"pid":13344,"hostname":"Abhishek","requestId":"6b683049-3e25-49da-989c-ec1082fbbde0","method":"POST","path":"/api/v1/holds","statusCode":201,"durationMs":14}
+# {"level":30,"time":1796404572838,"pid":13344,"hostname":"Abhishek","requestId":"ac5544e2-21f5-42ed-8859-bc68af5aa16a","method":"POST","path":"/api/v1/holds","statusCode":201,"durationMs":16}
+# {"level":30,"time":1796404572851,"pid":13344,"hostname":"Abhishek","requestId":"2e8dcbae-22c0-41ad-b4f7-b4976fd592e6","method":"POST","path":"/api/v1/holds","statusCode":409,"durationMs":12}
+# {"level":30,"time":1796404572868,"pid":13344,"hostname":"Abhishek","requestId":"d4669348-3c71-44f0-a7a8-3fbf409e2b39","method":"POST","path":"/api/v1/holds","statusCode":409,"durationMs":16}
+    # Subtest: prevents double-booking under concurrent hold requests
+    ok 5 - prevents double-booking under concurrent hold requests
+      ---
+      duration_ms: 242.3684
+      type: 'test'
+      ...
+# {"level":30,"time":1796404572951,"pid":13344,"hostname":"Abhishek","requestId":"41df3e3e-1222-4077-801c-967ee6895aba","method":"POST","path":"/api/v1/auth/login","statusCode":200,"durationMs":67}
+# {"level":30,"time":1796404572972,"pid":13344,"hostname":"Abhishek","requestId":"00f1c8df-89ed-40b7-b019-719c2d750059","method":"POST","path":"/api/v1/holds","statusCode":201,"durationMs":13}
+# {"level":30,"time":1796404572990,"pid":13344,"hostname":"Abhishek","requestId":"261adafc-f0e1-45d8-acca-17551fd3fe69","method":"POST","path":"/api/v1/reservations","statusCode":409,"durationMs":8}
+# {"level":30,"time":1796404573015,"pid":13344,"hostname":"Abhishek","requestId":"635d682b-a793-4389-97ed-219a4b436fe6","method":"POST","path":"/api/v1/holds","statusCode":201,"durationMs":15}
+# {"level":30,"time":1796404573039,"pid":13344,"hostname":"Abhishek","requestId":"19c0176f-b71d-4f6b-b4a8-645ca4146b14","method":"POST","path":"/api/v1/reservations","statusCode":201,"durationMs":16}
+# {"level":30,"time":1796404573068,"pid":13344,"hostname":"Abhishek","requestId":"29a2b6f1-b7d9-449b-9e82-61a0588d7454","method":"POST","path":"/api/v1/reservations/res_ba315bb58d0d9180/pay","statusCode":200,"durationMs":20}
+    # Subtest: releases inventory when holds expire and when payment fails
+    ok 6 - releases inventory when holds expire and when payment fails
+      ---
+      duration_ms: 196.1288
+      type: 'test'
+      ...
+# {"level":30,"time":1796404573145,"pid":13344,"hostname":"Abhishek","requestId":"5ba7c6a8-74d4-4021-afd1-6388172e5884","method":"POST","path":"/api/v1/auth/login","statusCode":200,"durationMs":66}
+# {"level":30,"time":1796404573164,"pid":13344,"hostname":"Abhishek","requestId":"cd4d64e7-64b5-480e-9a7f-0d9c3349eadf","method":"POST","path":"/api/v1/holds","statusCode":201,"durationMs":11}
+# {"level":30,"time":1796404573191,"pid":13344,"hostname":"Abhishek","requestId":"8f37852c-01ff-42ea-a39a-424b10ffbae5","method":"POST","path":"/api/v1/reservations","statusCode":201,"durationMs":20}
+# {"level":30,"time":1796404573201,"pid":13344,"hostname":"Abhishek","requestId":"2208823e-de06-491e-ac8c-d6c846f7830b","method":"POST","path":"/api/v1/webhooks/payments","statusCode":401,"durationMs":2}
+# {"level":30,"time":1796404573225,"pid":13344,"hostname":"Abhishek","requestId":"8e4d9439-0f18-4820-a0c8-a6196d91ca01","method":"POST","path":"/api/v1/webhooks/payments","statusCode":200,"durationMs":16}
+# {"level":30,"time":1796404573237,"pid":13344,"hostname":"Abhishek","requestId":"f651113b-6341-4b16-9a93-e13fc896fedb","method":"POST","path":"/api/v1/webhooks/payments","statusCode":200,"durationMs":4}
+# {"level":30,"time":1796404573251,"pid":13344,"hostname":"Abhishek","requestId":"87934037-dad2-4592-96a7-76efa36e84ca","method":"GET","path":"/api/v1/reservations/res_a855bfd4540ce7f6/itinerary","statusCode":200,"durationMs":8}
+# {"level":30,"time":1796404573305,"pid":13344,"hostname":"Abhishek","requestId":"0e34fe12-4b09-43ab-a199-60303d5b97a5","method":"POST","path":"/api/v1/reservations/res_a855bfd4540ce7f6/cancel","statusCode":200,"durationMs":45}
+    # Subtest: handles full payment, duplicate webhook idempotency, itinerary, and cancellation refund
+    ok 7 - handles full payment, duplicate webhook idempotency, itinerary, and cancellation refund
+      ---
+      duration_ms: 238.7699
+      type: 'test'
+      ...
+# {"level":30,"time":1796404573384,"pid":13344,"hostname":"Abhishek","requestId":"c08781c6-f758-4135-b2ec-a9ae157eb647","method":"POST","path":"/api/v1/auth/login","statusCode":200,"durationMs":66}
+# {"level":30,"time":1796404573398,"pid":13344,"hostname":"Abhishek","requestId":"a7bc900c-b83e-469e-8e4c-c94ab9e2ff6e","method":"POST","path":"/api/v1/host/properties/prop_kyoto_kamo/pms-reconcile","statusCode":503,"durationMs":6}
+# {"level":30,"time":1796404573417,"pid":13344,"hostname":"Abhishek","requestId":"9b78f974-614f-483d-8c94-17e64b2da349","method":"POST","path":"/api/v1/host/properties/prop_kyoto_kamo/pms-reconcile","statusCode":200,"durationMs":10}
+    # Subtest: reconciles PMS inventory and handles simulated PMS outage safely
+    ok 8 - reconciles PMS inventory and handles simulated PMS outage safely
+      ---
+      duration_ms: 107.3846
+      type: 'test'
+      ...
+    1..8
+ok 1 - TripSphere API Integration, Security & Consistency Tests
+  ---
+  duration_ms: 3412.1021
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4224.921

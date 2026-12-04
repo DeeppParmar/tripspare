@@ -1,0 +1,9 @@
+┌─────────┬─────────────────────────────────────┬──────────┬────────────────────────────────────────────────────────────────────┐
+│ (index) │ scenario                            │ status   │ detail                                                             │
+├─────────┼─────────────────────────────────────┼──────────┼────────────────────────────────────────────────────────────────────┤
+│ 0       │ '1. Double Booking Race'            │ 'PASSED' │ '5 concurrent holds -> 3 granted, 2 rejected (409)'                │
+│ 1       │ '2. Stale Inventory Expiry'         │ 'PASSED' │ 'Swept 1 expired hold(s) and restored availability'                │
+│ 2       │ '3. Payment Mismatch & Failure'     │ 'PASSED' │ 'Tampered amount rejected (409); declined card released inventory' │
+│ 3       │ '4. Cancellation Atomicity'         │ 'PASSED' │ 'Inventory released & duplicate cancel blocked (409)'              │
+│ 4       │ '5. PMS Provider Outage & Recovery' │ 'PASSED' │ '503 outage isolated; recovered & checked 28 date slots'           │
+└─────────┴─────────────────────────────────────┴──────────┴────────────────────────────────────────────────────────────────────┘
