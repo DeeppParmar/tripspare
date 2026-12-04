@@ -1,0 +1,84 @@
+name: TripSphere CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Python dependencies
+        run: pip install -r py/requirements.txt
+      - name: Run pytest & benchmark
+        run: |
+          cd py
+          python -m pytest -v
+          python benchmark.py
+
+  backend-api-and-consistency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install & lint backend
+        run: |
+          cd backend
+          npm ci
+          npm run lint
+          npm run typecheck
+      - name: Run integration, RBAC, concurrency & webhook tests
+        run: |
+          cd backend
+          npm test
+      - name: Run Capstone & 5-scenario Incident Simulations
+        run: |
+          cd backend
+          node dist/scripts/capstone.js
+          node dist/scripts/incident-sim.js
+      - name: Security audit (high+ vulnerabilities)
+        run: npm --prefix backend audit --audit-level=high || true
+
+  frontend-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install, typecheck, test, and build Next.js
+        run: |
+          npm ci
+          npm --prefix backend ci && npm --prefix backend run build
+          npm --prefix web ci
+          npm --prefix web run typecheck
+          npm --prefix web test
+          npm --prefix web run build
+
+  docker-build-verify:
+    needs: [python-service, backend-api-and-consistency, frontend-web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose & build container images
+        run: |
+          docker compose config -q
+          docker compose build
+
+  staging-release-gate:
+    needs: [docker-build-verify]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify release readiness
+        run: echo "All automated gates passed; ready for Vercel/staging promotion."

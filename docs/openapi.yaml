@@ -1,0 +1,265 @@
+openapi: 3.0.3
+info:
+  title: TripSphere Travel Search, Hotel Inventory & Reservation API
+  version: 1.0.0
+  description: REST API for TripSphere booking storefront, property operations, support refunds, and platform governance.
+servers:
+  - url: /api/v1
+    description: Relative API base (Vercel serverless or standalone Express)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      responses:
+        '200': { description: Service is alive }
+  /ready:
+    get:
+      summary: Readiness check including PostgreSQL connectivity
+      responses:
+        '200': { description: Service ready }
+        '503': { description: Database unavailable }
+  /metrics:
+    get:
+      summary: Operational booking and payment counters
+      responses:
+        '200': { description: Metrics snapshot }
+  /auth/register:
+    post:
+      summary: Register a traveler account
+      responses:
+        '201': { description: Account created and session issued }
+  /auth/login:
+    post:
+      summary: Authenticate and issue access + rotating refresh token
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token and detect token reuse
+      responses:
+        '200': { description: New token pair issued }
+        '401': { description: Expired or reused refresh token }
+  /auth/logout:
+    post:
+      summary: Revoke refresh token and clear session cookies
+      responses:
+        '200': { description: Logged out }
+  /auth/me:
+    get:
+      summary: Get current authenticated user and RBAC permissions
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: User profile }
+  /destinations:
+    get:
+      summary: List curated destinations with property counts and starting rates
+      responses:
+        '200': { description: Destination list }
+  /properties:
+    get:
+      summary: Search and rank available properties for dates, guests, and amenities
+      parameters:
+        - in: query
+          name: destination
+          schema: { type: string }
+        - in: query
+          name: checkIn
+          schema: { type: string, format: date }
+        - in: query
+          name: checkOut
+          schema: { type: string, format: date }
+        - in: query
+          name: guests
+          schema: { type: integer }
+        - in: query
+          name: sortBy
+          schema: { type: string, enum: [recommended, price_asc, price_desc, rating] }
+      responses:
+        '200': { description: Paginated ranked property list }
+  /properties/{id}:
+    get:
+      summary: Get property details, room types, availability, and live rate quotes
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Property detail and room rate quotes }
+  /pricing/quote:
+    post:
+      summary: Calculate deterministic stay pricing via Python pricing engine
+      responses:
+        '200': { description: Itemized stay quote }
+  /holds:
+    post:
+      summary: Lock room inventory for 15 minutes (supports Idempotency-Key)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Hold created }
+        '409': { description: Insufficient inventory }
+  /holds/mine:
+    get:
+      summary: List traveler holds
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Active and recent holds }
+  /holds/{id}:
+    delete:
+      summary: Release an active inventory hold
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Hold released }
+  /reservations:
+    post:
+      summary: Convert an active hold into a PENDING_PAYMENT reservation
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Reservation and payment intent created }
+        '409': { description: Hold expired or inactive }
+    get:
+      summary: List reservations scoped by caller role
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Role-scoped reservations }
+  /reservations/lookup:
+    get:
+      summary: Safe booking reference lookup (owner, matching guest email, or support/admin)
+      parameters:
+        - in: query
+          name: code
+          required: true
+          schema: { type: string }
+        - in: query
+          name: email
+          schema: { type: string }
+      responses:
+        '200': { description: Booking summary }
+        '403': { description: Access denied }
+  /reservations/{id}:
+    get:
+      summary: Get authorized reservation detail
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Reservation detail }
+  /reservations/{id}/itinerary:
+    get:
+      summary: Get printable itinerary and billing receipt
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Structured itinerary }
+  /reservations/{id}/pay:
+    post:
+      summary: Capture sandbox payment or simulate card decline
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Payment processed }
+  /reservations/{id}/cancel:
+    post:
+      summary: Cancel reservation, release inventory, and issue policy refund
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Cancelled and refunded per policy }
+  /webhooks/payments:
+    post:
+      summary: HMAC-signed idempotent payment provider callback
+      responses:
+        '200': { description: Webhook processed or deduplicated }
+        '401': { description: Invalid HMAC signature }
+  /host/properties:
+    get:
+      summary: Property manager scoped properties, rooms, and 14-day inventory
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Assigned properties }
+  /host/inventory:
+    patch:
+      summary: Update room date-range allotment for an assigned property
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Inventory updated }
+        '403': { description: Outside property assignment }
+  /host/rate-plans/{ratePlanId}:
+    patch:
+      summary: Update base rate, discount, weekend multiplier, and refundability
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: ratePlanId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Rate plan updated }
+  /host/properties/{propertyId}/pms-reconcile:
+    post:
+      summary: Reconcile property inventory against external PMS channel manager
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: propertyId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Reconciled }
+        '503': { description: Simulated PMS outage }
+  /support/cases:
+    get:
+      summary: Support agent case queue, active holds, and email outbox
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Support queue }
+  /support/refunds:
+    post:
+      summary: Issue partial or full support refund against a captured payment
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Refund issued }
+  /admin/overview:
+    get:
+      summary: Platform governance KPIs and FastAPI destination analytics
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Overview metrics }
+  /admin/staff-assignments:
+    get:
+      summary: List property-manager staff assignments
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Staff assignments }
+    post:
+      summary: Assign a property manager to a property
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Assigned }

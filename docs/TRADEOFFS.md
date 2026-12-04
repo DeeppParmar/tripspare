@@ -1,0 +1,6 @@
+# Architecture Trade-offs
+
+1. **Inline Transactional Hold Expiry + Optional Worker**: On Vercel Serverless, long-lived background loops do not stay resident between invocations. Expiring holds inside `withTransaction` right before capacity checks guarantees zero stale holds even with zero cron invocations, while `backend/src/worker.ts` handles periodic sweeps in Docker Compose.
+2. **Express Bridge in Next.js + Python FastAPI**: Bundling Express via `web/src/app/api/[[...route]]/route.ts` lets TripSphere deploy as a single Vercel project with zero CORS/cookie cross-origin friction while still running standalone via `backend/src/server.ts` in Docker.
+3. **Dual Pricing/Ranking Parity**: FastAPI owns authoritative pricing and search ranking when `PY_SERVICE_URL` is configured, while `pricingEngine.ts` retains deterministic TypeScript fallback math using identical integer-cent/basis-point rules if the Python service is unreachable during partial outages or serverless cold starts.
+4. **PostgreSQL + PGlite Fallback**: Production uses Supabase/PostgreSQL (`DATABASE_URL`); local tests and zero-config demos automatically fall back to PGlite with serialized transaction queuing so tests run reproducibly without external containers.

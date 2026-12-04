@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "TripSphere API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end collection for TripSphere search, holds, reservations, sandbox payments, cancellations, host inventory, support refunds, and admin analytics."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login Traveler",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"traveler@tripsphere.local\",\"password\":\"DemoPass123!\"}"
+        }
+      }
+    },
+    {
+      "name": "Catalog - Search Kyoto Properties",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/properties?destination=Kyoto&guests=2&sortBy=recommended"
+      }
+    },
+    {
+      "name": "Booking - Create 15m Hold",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Idempotency-Key", "value": "postman-hold-1" }
+        ],
+        "url": "{{baseUrl}}/holds",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"propertyId\":\"prop_kyoto_kamo\",\"roomTypeId\":\"rm_kamo_garden\",\"ratePlanId\":\"rp_rm_kamo_garden_flex\",\"checkIn\":\"2027-01-10\",\"checkOut\":\"2027-01-13\",\"units\":1,\"guestsCount\":2}"
+        }
+      }
+    },
+    {
+      "name": "Booking - Lookup by Confirmation Code",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reservations/lookup?code=TRP-KY0842&email=traveler@tripsphere.local"
+      }
+    },
+    {
+      "name": "Host - Sync Property PMS",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/host/properties/prop_kyoto_kamo/pms-reconcile",
+        "body": { "mode": "raw", "raw": "{\"simulateOutage\":false}" }
+      }
+    },
+    {
+      "name": "Admin - Destination Analytics Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/overview"
+      }
+    }
+  ]
+}

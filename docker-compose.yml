@@ -1,0 +1,94 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tripsphere}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tripsphere_local_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-tripsphere}
+    ports:
+      - "5432:5432"
+    volumes:
+      - tripsphere_pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tripsphere -d tripsphere"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - tripsphere_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  py-service:
+    build:
+      context: ./py
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tripsphere}:${POSTGRES_PASSWORD:-tripsphere_local_pass}@postgres:5432/${POSTGRES_DB:-tripsphere}
+      REDIS_URL: redis://redis:6379
+      PY_SERVICE_URL: http://py-service:8000
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-tripsphere-access-secret-change-in-production-32chars}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-tripsphere-refresh-secret-change-in-production-32chars}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-dev-tripsphere-webhook-secret-change-me}
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      py-service:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["node", "dist/worker.js"]
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tripsphere}:${POSTGRES_PASSWORD:-tripsphere_local_pass}@postgres:5432/${POSTGRES_DB:-tripsphere}
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment:
+      NODE_ENV: production
+      BACKEND_URL: http://api:4000
+      PY_SERVICE_URL: http://py-service:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  tripsphere_pgdata:
+  tripsphere_redisdata:
