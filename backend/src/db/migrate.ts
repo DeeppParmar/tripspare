@@ -17,12 +17,15 @@ function resolveMigrationsDir(): string {
 }
 
 export async function runMigrations(): Promise<void> {
-  await rawExec(`
-    CREATE TABLE IF NOT EXISTS _migrations (
-      filename TEXT PRIMARY KEY,
-      applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
+  const existsRes = await rawQuery<{ tbl: string | null }>("SELECT to_regclass('public._migrations')::text AS tbl");
+  if (!existsRes.rows[0]?.tbl) {
+    await rawExec(`
+      CREATE TABLE IF NOT EXISTS _migrations (
+        filename TEXT PRIMARY KEY,
+        applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+  }
 
   const dir = resolveMigrationsDir();
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
